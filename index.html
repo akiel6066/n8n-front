@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure DevOps - IA Generator Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class='bx bxl-microsoft'></i>
+            <h2>Azure IA Pro</h2>
+        </div>
+        <ul class="nav-links">
+            <li class="nav-item">
+                <a href="#" class="nav-link active" data-target="dashboard" onclick="appController.switchWorkspace('dashboard')">
+                    <i class='bx bx-grid-alt'></i> Resumen
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link" data-target="manual" onclick="appController.switchWorkspace('manual')">
+                    <i class='bx bx-edit'></i> Generación Manual
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link" data-target="excel" onclick="appController.switchWorkspace('excel')">
+                    <i class='bx bx-data'></i> Lote Masivo (Excel)
+                </a>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="avatar">PO</div>
+                <div class="details">
+                    <span class="name">Product Owner</span>
+                    <span class="role">Admin Workspace</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        
+        <header class="topbar">
+            <div class="breadcrumbs">
+                <span style="color: var(--text-muted);">Workspace</span> / <strong id="current-view-title">Resumen</strong>
+            </div>
+            <div class="topbar-actions">
+                <button class="icon-btn" title="Notificaciones"><i class='bx bx-bell'></i></button>
+                <button class="icon-btn" title="Configuraciones"><i class='bx bx-cog'></i></button>
+            </div>
+        </header>
+
+        <main class="page-content">
+
+            <section id="view-dashboard" class="page-view active-view">
+                <div class="welcome-banner">
+                    <h2>Bienvenido al Generador IA</h2>
+                    <p>Automatiza, refina y sincroniza tus Historias de Usuario directamente con Azure DevOps.</p>
+                </div>
+                
+                <div class="dashboard-stats">
+                    <div class="glass-card stat-card">
+                        <div class="stat-icon" style="background: #e0f2fe; color: #0078D4;"><i class='bx bx-file'></i></div>
+                        <div class="stat-info">
+                            <h3>Historias en Memoria</h3>
+                            <p id="dash-total-hu">0</p>
+                        </div>
+                    </div>
+                    <div class="glass-card stat-card">
+                        <div class="stat-icon" style="background: #dcfce7; color: #107C10;"><i class='bx bx-check-circle'></i></div>
+                        <div class="stat-info">
+                            <h3>Sincronizadas</h3>
+                            <p id="dash-sync-hu">0</p>
+                        </div>
+                    </div>
+                    <div class="glass-card stat-card">
+                        <div class="stat-icon" style="background: #fef08a; color: #b45309;"><i class='bx bx-time-five'></i></div>
+                        <div class="stat-info">
+                            <h3>Pendientes</h3>
+                            <p id="dash-pend-hu">0</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-manual" class="page-view" style="display: none;">
+                <div class="split-layout">
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2 class="card-title"><i class='bx bx-message-square-edit'></i> Contexto de la Historia</h2>
+                        </div>
+                        <div class="form-group autocomplete-wrapper">
+                            <label>Asignado a (Opcional):</label>
+                            <input type="text" id="manual-user-search" placeholder="Buscar en el directorio Azure..." autocomplete="off">
+                            <input type="hidden" id="manual-user-email">
+                            <div id="manual-user-dropdown" class="autocomplete-list"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Describe la necesidad técnica o de negocio:</label>
+                            <textarea id="manual-prompt" rows="5" placeholder="Ej: Como usuario quiero recuperar mi contraseña para volver a entrar al sistema..."></textarea>
+                        </div>
+                        <button class="btn btn-primary" id="btn-generate-manual" onclick="apiController.generateManualHU()">
+                            <i class='bx bx-bot'></i> Procesar con IA Generativa
+                        </button>
+                    </div>
+
+                    <div class="glass-card" id="editor-card" style="opacity: 0.5; pointer-events: none;">
+    <div class="card-header">
+        <h2 class="card-title"><i class='bx bx-slider-alt'></i> Detalle Generado</h2>
+    </div>
+    <div class="form-group"><label>Título</label><input type="text" id="ed-title" class="bind-input"></div>
+    <div class="form-group"><label>Descripción</label><textarea id="ed-description" rows="5" class="bind-input"></textarea></div>
+    <div class="form-group"><label>Criterios de Aceptación Críticos</label><textarea id="ed-acceptance" rows="4" class="bind-input"></textarea></div>
+    <div class="form-row">
+        <div class="form-group"><label>Prioridad</label><input type="number" id="ed-priority" min="1" max="4" class="bind-input"></div>
+        <div class="form-group"><label>Story Points</label><input type="number" id="ed-storyPoints" class="bind-input"></div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group"><label>Área Path</label><input type="text" id="ed-areaPath" class="bind-input"></div>
+        <div class="form-group"><label>Iteración</label><input type="text" id="ed-iterationPath" class="bind-input"></div>
+    </div>
+    <div class="form-row">
+        <div class="form-group"><label>Tags Estructurales</label><input type="text" id="ed-tags" class="bind-input"></div>
+        <div class="form-group">
+            <label>Responsable Asignado</label>
+            <input type="text" id="ed-assigned" readonly>
+        </div>
+    </div>
+    <button class="btn btn-success" id="btn-send-azure" onclick="apiController.sendSingleToAzure()" style="margin-top: 16px;">
+        <i class='bx bx-cloud-upload'></i> Sincronizar con Azure DevOps
+    </button>
+</div>
+                </div>
+            </section>
+
+            <section id="view-excel" class="page-view" style="display: none;">
+                <div class="glass-card upload-zone">
+                    <div class="upload-icon"><i class='bx bx-cloud-upload'></i></div>
+                    <h3>Procesamiento por Lotes</h3>
+                    <p>Sube un archivo .xlsx estructurado para procesar múltiples requerimientos simultáneamente.</p>
+                    <input type="file" id="excel-file-input" accept=".xlsx, .xls" class="file-input-modern">
+                    <button class="btn btn-primary" id="btn-process-excel" onclick="apiController.processExcelBatch()" style="margin-top: 20px;">
+                        <i class='bx bx-bolt-circle'></i> Analizar y Generar Lote
+                    </button>
+                </div>
+
+                <div class="glass-card" id="excel-dashboard" style="display: none; padding: 0; overflow: hidden;">
+                    <div class="card-header" style="padding: 20px 24px; margin: 0; border-bottom: 1px solid var(--border-light); background: #fdfdfd;">
+                        <div style="display:flex; justify-content: space-between; width:100%; align-items:center;">
+                            <h2 class="card-title">Resultados del Lote <span class="badge badge-info" id="batch-badge-count">0</span></h2>
+                            <button class="btn btn-success" id="btn-send-batch" onclick="apiController.sendBatchToAzure()" style="width: auto;">
+                                <i class='bx bx-cloud-upload'></i> Enviar Todas a Azure
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="datagrid-container" style="margin: 0; border: none; border-radius: 0;">
+                        <table class="datagrid">
+                            <thead>
+                                <tr>
+                                    <th style="width:5%;">#</th>
+                                    <th style="width:30%;">Título</th>
+                                    <th style="width:20%;">Asignado</th>
+                                    <th style="width:10%;">Estado</th>
+                                    <th style="width:35%; text-align: center;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="datagrid-body"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination" style="padding: 16px 24px; border-top: 1px solid var(--border-light); margin: 0; background: #fafafa;">
+                        <span>Mostrando <strong id="page-start">0</strong> a <strong id="page-end">0</strong> de <strong id="page-total">0</strong></span>
+                        <div class="page-controls" id="page-controls"></div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<div class="modal-overlay" id="edit-modal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="uiController.closeModal()"><i class='bx bx-x'></i></button>
+        <div class="card-header"><h2 class="card-title"><i class='bx bx-slider-alt'></i> Auditoría de Historia (Lote)</h2></div>
+        
+        <input type="hidden" id="md-id">
+        <div class="form-group"><label>Título</label><input type="text" id="md-title"></div>
+        <div class="form-group"><label>Descripción</label><textarea id="md-description" rows="4"></textarea></div>
+        <div class="form-group"><label>Criterios Críticos</label><textarea id="md-acceptance" rows="3"></textarea></div>
+        
+        <div class="form-row">
+            <div class="form-group"><label>Prioridad</label><input type="number" id="md-priority" min="1" max="4"></div>
+            <div class="form-group"><label>Story Points</label><input type="number" id="md-storyPoints"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Área Path</label><input type="text" id="md-areaPath"></div>
+            <div class="form-group"><label>Iteración</label><input type="text" id="md-iterationPath"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Tags Estructurales</label><input type="text" id="md-tags"></div>
+            <div class="form-group">
+                <label>Responsable Asignado</label>
+                <input type="text" id="md-assigned" class="asignado-select" list="global-users-list" placeholder="Sin asignar">
+            </div>
+        </div>
+        
+        <div class="modal-actions">
+            <button class="btn btn-outline" onclick="uiController.closeModal()">Descartar Cambios</button>
+            <button class="btn btn-primary" onclick="appController.saveModalData()">Guardar Modificación</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+<datalist id="global-users-list"></datalist>
+
+<script src="./js/app.js"></script>
+</body>
+</html>
+
+<!--0000000-->
