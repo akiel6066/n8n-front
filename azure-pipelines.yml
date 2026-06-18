@@ -1,6 +1,10 @@
 trigger:
   - dev
 
+variables:
+  - name: AppName
+    value: 'mi-frontend-aks'
+
 pool:
   vmImage: 'ubuntu-latest'
 
