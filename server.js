@@ -24,8 +24,10 @@ app.get('/', (req, res) => {
 
 // Proxy para conectar con n8n de forma segura
 app.post('/generar-con-ia', async (req, res) => {
+    const N8N_URL = process.env.N8N_URL || 'http://host.docker.internal:5678';
+    
     try {
-        const n8nRes = await fetch('http://host.docker.internal:5678/webhook-test/generar-con-ia', {
+        const n8nRes = await fetch(`${N8N_URL}/webhook-test/generar-con-ia`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(req.body)
